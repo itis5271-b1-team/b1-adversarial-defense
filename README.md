@@ -6,7 +6,7 @@ Baseline CNN for CIFAR-10 (standard training). PGD adversarial training is added
 Loaded with `art.utils.load_dataset("cifar10")`.
 - Train on public `X[0:30000]` + blue `X[40000:50000]` (40,000 images).
 - Red split `X[30000:40000]` is never used by blue.
-- Original test set is the hold-out, used only for final evaluation.
+- The baseline script evaluates on the standard CIFAR-10 test set once, after the last epoch. The course's final hold-out protocol should be confirmed before P2. Keep the standard test set out of PGD-AT tuning and checkpoint selection.
 
 ## Model
 `model.py`: 4 conv blocks (conv, BatchNorm, SiLU, max-pool), global average pool, linear layer. About 1.56M parameters.
@@ -15,28 +15,41 @@ Loaded with `art.utils.load_dataset("cifar10")`.
 - Output: logits `(N, 10)`.
 - Normalization (mean/std) happens inside the model. Do not normalize inputs yourself.
 
+## Setup
+
+Use a Python environment supported by PyTorch and ART. From the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
 ## Load the model
 ```python
 import torch
 from model import Net
 
 model = Net()
-model.load_state_dict(torch.load("baseline.pt", map_location="cpu"))
+model.load_state_dict(torch.load("baseline.pt", map_location="cpu", weights_only=True))
 model.eval()
 ```
 
 ## Training
 Adam, lr 0.001, batch size 128, 30 epochs, seed 0, no augmentation.
+The script sets the PyTorch seed and selects CUDA when available, falling back to CPU. Exact reproducibility across hardware and PyTorch versions is not guaranteed.
 
 ```bash
-python train_baseline.py
+python trainbaseline.py
 ```
 
+Running this command from the repository root overwrites `baseline.pt`.
+
 ## Result
-| Model | Clean accuracy (hold-out) |
+| Model | Reported clean accuracy (standard CIFAR-10 test set) |
 |---|---|
 | Baseline | 83.5% |
 
 ## Files
 - `model.py`: network
-- `train_baseline.py`: training and evaluation
+- `trainbaseline.py`: training and evaluation
+- `baseline.pt`: baseline model state dict
+- `requirements.txt`: Python dependencies

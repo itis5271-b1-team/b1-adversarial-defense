@@ -37,9 +37,6 @@ class Net(nn.Module):
         return x
 
 
-m = Net().to("cuda")
-print(m(torch.randn(2, 3, 32, 32, device="cuda")).shape)
-
 if __name__ == "__main__":
     m = Net()
     print(m(torch.randn(2, 3, 32, 32)).shape)             # torch.Size([2, 10])
