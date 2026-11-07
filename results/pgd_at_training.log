@@ -1,0 +1,70 @@
+Runtime torch=2.9.1+rocm7.2.1; device=AMD Radeon RX 7900 XTX
+Fresh Net; Public=30000; Adam lr=0.001; batch=128; epochs=30; seed=0; augmentation=none
+Random-start raw-pixel Linf PGD epsilon=8/255 step=2/255 steps=7; mean CE over concatenated clean+PGD
+Epoch metrics are means of batch means, matching the reviewed combined-loss log.
+Opening permitted data_batch_1
+Opening permitted data_batch_2
+Opening permitted data_batch_3
+Reporting epoch 1: combined=1.78682503 clean=1.51234166 adversarial=2.06130838
+epoch  1/30 | train loss 1.7868
+Reporting epoch 2: combined=1.56838242 clean=1.23940029 adversarial=1.89736456
+epoch  2/30 | train loss 1.5684
+Reporting epoch 3: combined=1.46684804 clean=1.10466787 adversarial=1.82902822
+epoch  3/30 | train loss 1.4668
+Reporting epoch 4: combined=1.38929278 clean=1.00563351 adversarial=1.77295204
+epoch  4/30 | train loss 1.3893
+Reporting epoch 5: combined=1.31987920 clean=0.91923985 adversarial=1.72051855
+epoch  5/30 | train loss 1.3199
+Reporting epoch 6: combined=1.25846577 clean=0.84526219 adversarial=1.67166936
+epoch  6/30 | train loss 1.2585
+Reporting epoch 7: combined=1.19569735 clean=0.77169181 adversarial=1.61970289
+epoch  7/30 | train loss 1.1957
+Reporting epoch 8: combined=1.13671257 clean=0.70393901 adversarial=1.56948614
+epoch  8/30 | train loss 1.1367
+Reporting epoch 9: combined=1.08131831 clean=0.64162496 adversarial=1.52101164
+epoch  9/30 | train loss 1.0813
+Reporting epoch 10: combined=1.02014705 clean=0.57738727 adversarial=1.46290684
+epoch 10/30 | train loss 1.0201
+Reporting epoch 11: combined=0.96178479 clean=0.51769803 adversarial=1.40587156
+epoch 11/30 | train loss 0.9618
+Reporting epoch 12: combined=0.89993121 clean=0.45700907 adversarial=1.34285335
+epoch 12/30 | train loss 0.8999
+Reporting epoch 13: combined=0.84550944 clean=0.40559713 adversarial=1.28542176
+epoch 13/30 | train loss 0.8455
+Reporting epoch 14: combined=0.79248271 clean=0.35763134 adversarial=1.22733408
+epoch 14/30 | train loss 0.7925
+Reporting epoch 15: combined=0.73355751 clean=0.30950119 adversarial=1.15761383
+epoch 15/30 | train loss 0.7336
+Reporting epoch 16: combined=0.67724804 clean=0.26679583 adversarial=1.08770023
+epoch 16/30 | train loss 0.6772
+Reporting epoch 17: combined=0.62289042 clean=0.22689504 adversarial=1.01888579
+epoch 17/30 | train loss 0.6229
+Reporting epoch 18: combined=0.58053164 clean=0.19875328 adversarial=0.96231001
+epoch 18/30 | train loss 0.5805
+Reporting epoch 19: combined=0.53690039 clean=0.17049164 adversarial=0.90330914
+epoch 19/30 | train loss 0.5369
+Reporting epoch 20: combined=0.50592091 clean=0.15095016 adversarial=0.86089167
+epoch 20/30 | train loss 0.5059
+Reporting epoch 21: combined=0.46603442 clean=0.12871647 adversarial=0.80335237
+epoch 21/30 | train loss 0.4660
+Reporting epoch 22: combined=0.43420541 clean=0.11288814 adversarial=0.75552269
+epoch 22/30 | train loss 0.4342
+Reporting epoch 23: combined=0.39856500 clean=0.09634096 adversarial=0.70078904
+epoch 23/30 | train loss 0.3986
+Reporting epoch 24: combined=0.37585173 clean=0.08657432 adversarial=0.66512913
+epoch 24/30 | train loss 0.3759
+Reporting epoch 25: combined=0.34552084 clean=0.07259130 adversarial=0.61845037
+epoch 25/30 | train loss 0.3455
+Reporting epoch 26: combined=0.32746654 clean=0.06482970 adversarial=0.59010338
+epoch 26/30 | train loss 0.3275
+Reporting epoch 27: combined=0.30314573 clean=0.05733798 adversarial=0.54895346
+epoch 27/30 | train loss 0.3031
+Reporting epoch 28: combined=0.28932127 clean=0.05033179 adversarial=0.52831075
+epoch 28/30 | train loss 0.2893
+Reporting epoch 29: combined=0.26494989 clean=0.04388018 adversarial=0.48601960
+epoch 29/30 | train loss 0.2649
+Reporting epoch 30: combined=0.24668955 clean=0.03808266 adversarial=0.45529644
+epoch 30/30 | train loss 0.2467
+saved checkpoint: C:\Users\benjq\Documents\Codex\2026-11-06\c-users-benjq-documents-b1-adversarial\work\pgd-at-run\defended_pgd_at.pt
+Opening permitted data_batch_5
+final Blue clean accuracy: 73.6500%

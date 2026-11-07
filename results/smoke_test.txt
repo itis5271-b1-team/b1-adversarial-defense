@@ -1,0 +1,5 @@
+CPU: 128 clean + 128 adversarial inputs
+PGD bounds passed; max L-infinity perturbation = 0.0313725509
+Clean input unchanged; adversarial output detached; parameter grads unset after PGD
+PGD preserved all BatchNorm buffers and restored training mode
+Optimizer step passed; BatchNorm updated once; combined loss = 2.983071
