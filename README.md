@@ -1,9 +1,9 @@
-# B1 Adversarial Defense (Blue Team): Baseline CNN
+# B1 Adversarial Defense (Blue Team)
 
-Baseline CNN for CIFAR-10 (standard training). PGD adversarial training is added on top of this next.
+Standard and PGD adversarial training for the same CIFAR-10 CNN.
 
 ## Data
-The baseline trainer uses the official CIFAR-10 Python batches in the same order as ART.
+Both trainers use the official CIFAR-10 Python batches in the same order as ART.
 
 | Split | ART indices | Source | Use |
 |---|---|---|---|
@@ -31,6 +31,7 @@ python -m pip install -r requirements.txt
 
 - `baseline.pt` is the original P1 checkpoint trained on Public and Blue. Its reported 83.51% clean accuracy was measured on the standard CIFAR-10 test set under the P1 protocol.
 - `baseline_public.pt` is the checkpoint produced by the public-only trainer for the final baseline-vs-defense comparison.
+- `defended_pgd_at.pt` is the state dict produced by the full PGD-AT run. Load it into `Net` the same way.
 
 ```python
 import torch
@@ -54,9 +55,25 @@ python trainbaseline.py cifar-10-batches-py
 
 The trainer saves the final epoch to `baseline_public.pt` in the working directory, then opens the Blue batch and reports clean accuracy once.
 
+## PGD adversarial training
+
+The defended model starts from a fresh `Net` with the same optimizer, learning rate, seed, and epoch count as the Public baseline. Each update uses 128 clean Public images (or the final partial batch) and a PGD version of every image. Both copies use the original labels. A single mean cross-entropy over the combined batch gives clean and adversarial examples equal weight and updates BatchNorm once.
+
+Training PGD uses an L-infinity budget of `8/255`, a step size of `2/255`, and 7 steps from a uniform random start within the budget. Each step projects around the original clean image and clamps to raw `[0, 1]` pixels. During PGD, the model uses eval mode to keep BatchNorm statistics fixed, and autograd computes only input gradients. These settings apply to training. The attack team will choose the separate PGD evaluation settings.
+
+```bash
+python smoke_pgd_at.py --device cpu
+python smoke_pgd_at.py --device cuda  # on a GPU-enabled PyTorch installation
+python train_pgd_at.py cifar-10-batches-py
+```
+
+The PGD-AT trainer saves `defended_pgd_at.pt` in the working directory before running Blue clean evaluation once.
+
 ## Files
 - `model.py`: network
 - `trainbaseline.py`: Public training and Blue evaluation
+- `train_pgd_at.py`: Public PGD adversarial training and Blue evaluation
+- `smoke_pgd_at.py`: synthetic PGD and optimizer checks on CPU or GPU
 - `baseline.pt`: historical P1 state dict
 - `baseline_public.pt`: Public-only baseline state dict produced by training
 - `requirements.txt`: Python dependencies
