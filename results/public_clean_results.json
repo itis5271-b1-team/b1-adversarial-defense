@@ -1,0 +1,26 @@
+{
+  "split": "Public X[:30000], data_batch_1 through data_batch_3",
+  "interpretation": "Training-set performance; excluded from model selection and tuning",
+  "mode": "eval, no gradients or optimizer, frozen parameters, unchanged buffers",
+  "evaluation_batch_size": 500,
+  "python": "3.12.16",
+  "pytorch": "2.9.1+rocm7.2.1",
+  "numpy": "2.5.4",
+  "device": "AMD Radeon RX 7900 XTX",
+  "results": [
+    {
+      "checkpoint": "baseline_public.pt",
+      "sha256": "adcc5e545fa838ed35c911bbb1671dc577d3fbefbcc8c7741369896b0ebb545a",
+      "correct": 30000,
+      "total": 30000,
+      "accuracy_percent": 100.0
+    },
+    {
+      "checkpoint": "defended_pgd_at.pt",
+      "sha256": "60e37798c3e3987df00753e3f2cbaf21fa0e250ef20957894a1eca7ec09ef3cf",
+      "correct": 29930,
+      "total": 30000,
+      "accuracy_percent": 99.76666666666667
+    }
+  ]
+}

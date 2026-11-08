@@ -63,4 +63,10 @@ The raw logs retain original local output paths. Those paths document the run wo
 
 ## Remaining grading dependencies
 
-Attack Testing must supply clean/FGSM/PGD comparisons, exact attack settings, and empirical robustness conclusions. Public clean/adversarial performance beyond training losses has not been measured here. Red-only results belong to the Red/Attack team, and hold-out results depend on the instructor's final protocol. These rubric coverage gaps must be addressed or explicitly assigned in the final project report. Progress Report 2 must integrate these notes and clearly mark attack and hold-out results pending.
+Attack Testing must supply clean/FGSM/PGD comparisons, exact attack settings, and empirical robustness conclusions. At the November 7 audit, Public performance beyond training losses was unmeasured. The November 8 handoff audit added frozen-model Public clean evaluation below. Public attacks, Red-only results, and shared hold-out results remain pending with the authorized Attack/Red stage and instructor. Progress Report 2 must integrate the evidence and mark pending items explicitly.
+
+## November 8 handoff addendum
+
+The separate evaluate_public.py utility measured baseline Public clean accuracy 30,000/30,000 (100.00%) and PGD-AT 29,930/30,000 (99.7667%). These are training-set results with both frozen models on exactly the same Public examples. Model buffers and checkpoint hashes stayed fixed, and no gradients/optimizer were used. The JSON artifact records counts, identities, and evaluation environment. The higher Public than Blue accuracy suggests a generalization gap/potential overfitting, not an invalid baseline.
+
+The actual submitted PR1 and working class overview were supplied and read during this audit. Their identities and notes are recorded under reports/sources; original PDFs remain local. PR1 explicitly proposed epsilon-spread training. The later approved fixed-budget run intentionally superseded that part of the proposal. Epsilon-spread was not executed. README documents the PR1 changes, including corrected Public-only P1, Blue's evaluation-only role, and report wording to update. See reports/blue_p2_final_compliance.md for every grading/PR1/PR2 item and owner.

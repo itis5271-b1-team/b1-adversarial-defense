@@ -2,6 +2,23 @@
 
 ITIS 5271 Blue P2 implements PGD adversarial training for the existing baseline CNN. Both comparison models have completed training. Attack Testing and the final hold-out evaluation remain pending.
 
+## Changes against submitted Progress Report 1
+
+The actual submitted B1 PR1 and working class overview were inspected. Their filenames, SHA-256 identities, and source notes are recorded in [reports/sources](reports/sources); original PDFs remain local. The full [compliance matrix](reports/blue_p2_final_compliance.md) separates completed Blue work from Attack Testing and instructor-controlled items.
+
+| Area | Submitted PR1 / earlier work | Actual final experiment | Report wording to update |
+|---|---|---|---|
+| Blue P1 training data | PR1 planned Public training. Original P1 instead used Public+Blue and evaluated the standard test set. | Corrected baseline uses Public 30k, then one Blue clean evaluation. | Describe the correction to align with PR1. Use baseline_public.pt for final comparisons. Retain baseline.pt only as historical P1 evidence. |
+| Blue P1 architecture | PR1 selected a CNN without specifying channel counts or optimizer settings. | The same existing four-block Net is used by both comparison models. | Add actual architecture/training settings as implementation details. Architecture was preserved across corrected baseline and defense. |
+| Blue P2 epsilon-spread | PR1 explicitly proposed “epsilon-spread training” across strengths. | The later approved/locked run used one budget, epsilon 8/255, for all 30 epochs. Epsilon-spread was not implemented. | State this intentional scope change. Fixed settings provide a simple, reproducible comparison. Remove claims that our run trained across epsilon values or prevented overfitting across strengths. |
+| Blue private data | PR1 described Blue as held-out data for validation and final defense evaluation. | Blue is evaluation-only after epoch 30 and saving. | Explain the narrower use. Blue did not choose hyperparameters, architecture, epochs, or checkpoints in the corrected workflow. |
+| Meaning of hold-out | PR1's “held-out” Blue wording describes a private defender split. | The course's shared final hold-out identity/protocol remains unresolved. The standard test batch is reserved. | Distinguish Blue private evaluation from the instructor's shared hold-out. Neither Blue nor test_batch is confirmed as that official hold-out. |
+| Attacker vs benchmark | PR1 assumes black-box queries and possible surrogate transfer. | Same threat model retained; planned internal FGSM/PGD use white-box gradients. | Explain the internal defensive stress test separately from real-attacker knowledge. |
+| Clean + adversarial defense | PR1 promised a mixture of clean and adversarial examples. | One mean CE over concatenated clean+PGD copies, equal weights, loader batch 128 and combined optimizer batch up to 256. | Mark this commitment fulfilled and document both batch sizes. |
+| Robustness goal / example attacks | PR1 sought resistance to multiple attacks and mentioned FGSM/I-FGSM, JSMA, and PGD surrogate attacks. | FGSM/PGD testing is pending. PR1 examples describe attacker possibilities. | Keep robustness claims pending. Attack Testing owns FGSM/PGD and should clarify whether I-FGSM is separate in the class plan. JSMA remains optional unless scope is expanded. |
+
+**Report action for the team** — update PR2/final-report narrative to match this table while preserving PR1 as submitted. The instructor's regular-vs-defense comparison is 82.36% vs 73.65% on Blue, a **-8.71 percentage-point** difference. Adversarial results remain pending.
+
 ## Data split
 
 The source ordering matches ART's CIFAR-10 Python loader.
@@ -18,6 +35,8 @@ Both trainers load only batches 1–3 for gradient updates, finish all 30 epochs
 ## Threat model
 
 The assumed attacker is the Red Team performing black-box inference-time evasion. The attacker can query the classifier and observe predictions, knows the CIFAR-10/CNN task, and may use public data and surrogate-model transfer attacks. Exact learned weights, Blue private data, and exact defense internals are unavailable to the assumed attacker. The goal is untargeted misclassification through small, visually similar perturbations.
+
+Under PR1's evasion assumptions, the attacker cannot directly modify model weights, the training algorithm, or Blue's training dataset.
 
 ### White-box evaluation distinction
 
@@ -71,6 +90,17 @@ The optimizer update uses `model.train()` and a single mean cross-entropy over t
 
 The clean accuracy tradeoff is **-8.71 percentage points**. Robustness improvement remains unestablished until Attack Testing reports adversarial results.
 
+This directly addresses the PR1 instructor feedback, “Check the accuracy difference between regular training and defense training,” supplied with the final audit request.
+
+| Frozen model | Public clean training-set performance | Unseen Blue clean performance |
+|---|---:|---:|
+| baseline_public.pt | 100.00% (30,000/30,000) | 82.36% (8,236/10,000) |
+| defended_pgd_at.pt | 99.7667% (29,930/30,000) | 73.65% (7,365/10,000) |
+
+The separate evaluation-only utility uses the same Public images in deterministic order for both frozen models, eval mode, and no gradients/optimizer. Results and checkpoint identities are in [public_clean_results.json](results/public_clean_results.json). Public accuracy is training-set performance and was excluded from selection/tuning.
+
+The baseline's final training CE of approximately 0.0002, perfect Public accuracy, and lower unseen Blue accuracy suggest a generalization gap/potential overfitting. PGD-AT also fits Public clean data strongly while sacrificing Blue clean accuracy. Whether that cost buys robustness remains an Attack Testing question.
+
 Final PGD-AT epoch combined CE is `0.24668955`, clean CE is `0.03808266`, and adversarial CE is `0.45529644`. These are averages of batch means. Component metrics came from temporary reporting instrumentation on the existing combined forward. The exact wrapper, logs, and explanation are preserved in [the evidence record](results/blue_p2_results.md).
 
 ## Checkpoints
@@ -103,6 +133,12 @@ python smoke_pgd_at.py --device cpu
 python smoke_pgd_at.py --device cuda
 ```
 
+For a new evaluation-only Public result file, run from the repository root. The utility preserves existing result files and checkpoints.
+
+~~~bash
+python evaluate_public.py cifar-10-batches-py --output results/public_clean_repeat.json
+~~~
+
 The CUDA command requires a compatible GPU PyTorch build, including supported ROCm builds. Actual completed-run versions are recorded in [environment.txt](results/environment.txt).
 
 The [official CIFAR-10 Python archive](https://www.cs.toronto.edu/~kriz/cifar.html) has SHA-256 `6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce`. Extract only the selected files.
@@ -128,6 +164,7 @@ Run each trainer once in that directory and retain the existing root comparison 
 - `trainbaseline.py` — Public training and final Blue clean evaluation.
 - `train_pgd_at.py` — Public PGD-AT and final Blue clean evaluation.
 - `smoke_pgd_at.py` — synthetic PGD/optimizer checks on CPU or GPU.
+- `evaluate_public.py` — evaluation-only Public clean accuracy for both frozen comparison models.
 - `baseline.pt` — historical P1 checkpoint.
 - `baseline_public.pt` — final comparison baseline.
 - `defended_pgd_at.pt` — final current defense checkpoint.
@@ -135,6 +172,8 @@ Run each trainer once in that directory and retain the existing root comparison 
 - `ATTACK_HANDOFF.md` — model/input contract and pending evaluation responsibilities.
 - `results/` — run logs, epoch CSV, provenance, checksums, environment, and audit outputs.
 - `reports/progress_report_2_notes.md` — factual report evidence sheet.
+- `reports/blue_p2_final_compliance.md` — grading, PR1, PR2, split-performance, and ownership crosswalk.
+- `reports/sources/` — identities and notes for the actual B1 PR1 and working class overview, whose original PDFs remain local.
 
 ## Limitations and pending work
 
@@ -149,4 +188,5 @@ Run each trainer once in that directory and retain the existing root comparison 
 ## References
 
 - Madry, A., Makelov, A., Schmidt, L., Tsipras, D., and Vladu, A. “Towards Deep Learning Models Resistant to Adversarial Attacks.” ICLR 2018. Robust optimization, first-order adversaries, and PGD adversarial training. [Paper](https://arxiv.org/abs/1706.06083)
+- Krizhevsky, A. “Learning Multiple Layers of Features from Tiny Images.” Technical Report, 2009. CIFAR-10 has 60,000 32x32 RGB images in 10 classes, with 50,000 normal training and 10,000 normal test examples. [Dataset and report](https://www.cs.toronto.edu/~kriz/cifar.html)
 - PyTorch. “Autograd mechanics.” Eval mode, BatchNorm behavior, and gradient recording. [Documentation](https://docs.pytorch.org/docs/stable/notes/autograd.html)
