@@ -1,0 +1,18 @@
+Final audit 2026-11-07
+Checkpoint verification PyTorch 2.9.1+cpu, CPU
+baseline.pt: strict=True; missing=[]; unexpected=[]; tensors finite; forward=[2,10] finite
+baseline_public.pt: strict=True; missing=[]; unexpected=[]; tensors finite; forward=[2,10] finite
+  BatchNorm counters [7050, 7050, 7050, 7050]
+defended_pgd_at.pt: strict=True; missing=[]; unexpected=[]; tensors finite; forward=[2,10] finite
+  BatchNorm counters [7050, 7050, 7050, 7050]
+Historical baseline.pt matches the original P1 Git blob.
+Net and Block definitions match P1; trainable parameter count=1557066.
+All repository Python files parse.
+train_pgd_at.py: matches 7c8f769; SHA256=afa6473c9451610932c70d45cc2fe3db25c09bf38acab2d351e6493f872533ff
+trainbaseline.py: matches 7c8f769; SHA256=6918b27057e36a56845770ea9129124d9a0f0d9b97073c9092d0d58c059d4e7c
+model.py: matches 7c8f769; SHA256=6009a6fabd3ffab1b085898651e45d65bb1bf945c7210eaee6c0ecc76e36ebb4
+Repository comparison checkpoints match the original scratch run outputs byte-for-byte.
+30 CSV epochs; combined=0.5*(clean+adversarial) within 1e-6; original Blue results verified.
+Defense log records Blue batch opening and evaluation once, after checkpoint save.
+Archived reporting wrapper is byte-identical to the executed scratch wrapper.
+No raw CIFAR data or archives tracked in the current repository.

@@ -1,0 +1,11 @@
+Final handoff audit 2026-11-08
+Validation runtime 2.9.1+cpu, CPU
+Branch BlueP2-PGD-AT contains 77097b5. Starting tree was verified clean before adding evaluate_public.py.
+baseline.pt: SHA256 matches; strict load missing=[] unexpected=[]; all tensors finite; finite forward [2,10].
+baseline_public.pt: SHA256 matches; strict load missing=[] unexpected=[]; all tensors finite; finite forward [2,10].
+defended_pgd_at.pt: SHA256 matches; strict load missing=[] unexpected=[]; all tensors finite; finite forward [2,10].
+Historical P1 remains intact. All four pre-existing Python files match 77097b5.
+All five runnable Python files parse and contain no hard-coded personal paths.
+Source audit: training batches 1–3, Blue batch 5 after final save; no Red/test access in comparison trainers.
+New Public-only frozen-model evaluation matches final checkpoint hashes and 30000 samples per model.
+No CIFAR raw data or archives tracked.

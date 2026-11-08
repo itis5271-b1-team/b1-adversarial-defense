@@ -1,0 +1,19 @@
+Full-training environment preserved locally, queried during audit 2026-11-07.
+The original run log contemporaneously records only the PyTorch build and GPU.
+Python: 3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]
+OS: Windows-11-10.0.26200-SP0
+PyTorch: 2.9.1+rocm7.2.1
+NumPy: 2.5.4
+HIP: 7.2.53211-158bd99533
+Device: AMD Radeon RX 7900 XTX
+Backend: ROCm/HIP, exposed by the torch.cuda API on Windows
+ROCm package versions: [('rocm', '7.2.1'), ('rocm-sdk-core', '7.2.1'), ('rocm-sdk-devel', '7.2.1'), ('rocm-sdk-libraries-custom', '7.2.1')]
+ART: not installed in this environment
+Corrected trainers use direct selected-batch loading; ART is not called.
+Python/NumPy/ROCm package details are retrospective observations, not an original environment lockfile.
+
+Final audit smoke/checkpoint verification environment
+Python: 3.13.2 (tags/v3.13.2:4f8bb39, Feb  4 2025, 15:23:48) [MSC v.1942 64 bit (AMD64)]
+PyTorch: 2.9.1+cpu
+NumPy: 2.2.6
+Device: CPU

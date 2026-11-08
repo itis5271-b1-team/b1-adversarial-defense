@@ -1,0 +1,84 @@
+"""Run the reviewed trainer with detached loss reporting from its existing forward."""
+
+import csv
+import sys
+from pathlib import Path
+
+import torch
+import torch.nn.functional as F
+
+REPO = Path("C:/Users/benjq/Documents/b1-adversarial-defense")
+sys.path.insert(0, str(REPO))
+
+import train_pgd_at as trainer
+import trainbaseline as baseline
+
+
+def main():
+    original_net = trainer.Net
+    original_batch = trainer.train_batch
+    original_loader = trainer.get_public_loader
+    original_load_batch = baseline.load_batch
+    report = {"steps": 0, "batches": 0, "combined": 0.0, "clean": 0.0, "adversarial": 0.0}
+
+    def observe_forward(model, inputs, logits):
+        if model.training:
+            labels = report["labels"]
+            count = labels.shape[0]
+            assert logits.shape[0] == 2 * count
+            with torch.no_grad():
+                report["batch_clean"] = F.cross_entropy(logits[:count].detach(), labels).item()
+                report["batch_adversarial"] = F.cross_entropy(logits[count:].detach(), labels).item()
+
+    def create_net():
+        model = original_net()
+        model.register_forward_hook(observe_forward)
+        return model
+
+    def public_loader(data_dir):
+        loader = original_loader(data_dir)
+        assert len(loader.dataset) == 30000 and loader.batch_size == 128
+        report["batches"] = len(loader)
+        return loader
+
+    def audit_load(data_dir, number):
+        assert number in (1, 2, 3, 5)
+        print(f"Opening permitted data_batch_{number}", flush=True)
+        return original_load_batch(data_dir, number)
+
+    with Path("epoch_losses.csv").open("x", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["epoch", "combined_ce", "clean_ce", "adversarial_ce"])
+
+        def train_batch(model, optimizer, images, labels):
+            report["labels"] = labels
+            loss = original_batch(model, optimizer, images, labels)
+            report["steps"] += 1
+            report["combined"] += loss
+            report["clean"] += report["batch_clean"]
+            report["adversarial"] += report["batch_adversarial"]
+            if report["steps"] % report["batches"] == 0:
+                epoch = report["steps"] // report["batches"]
+                means = [report[key] / report["batches"] for key in ("combined", "clean", "adversarial")]
+                writer.writerow([epoch, *[f"{value:.10f}" for value in means]])
+                file.flush()
+                print(f"Reporting epoch {epoch}: combined={means[0]:.8f} clean={means[1]:.8f} adversarial={means[2]:.8f}", flush=True)
+                for key in ("combined", "clean", "adversarial"):
+                    report[key] = 0.0
+            return loss
+
+        assert (trainer.epochs, trainer.lr, trainer.seed, baseline.batch_size) == (30, 0.001, 0, 128)
+        assert (trainer.EPSILON, trainer.PGD_STEP_SIZE, trainer.PGD_STEPS) == (8 / 255, 2 / 255, 7)
+        print(f"Runtime torch={torch.__version__}; device={torch.cuda.get_device_name()}", flush=True)
+        print("Fresh Net; Public=30000; Adam lr=0.001; batch=128; epochs=30; seed=0; augmentation=none", flush=True)
+        print("Random-start raw-pixel Linf PGD epsilon=8/255 step=2/255 steps=7; mean CE over concatenated clean+PGD", flush=True)
+        print("Epoch metrics are means of batch means, matching the reviewed combined-loss log.", flush=True)
+        trainer.Net = create_net
+        trainer.get_public_loader = public_loader
+        trainer.train_batch = train_batch
+        baseline.load_batch = audit_load
+        trainer.main()
+
+
+if __name__ == "__main__":
+    main()
