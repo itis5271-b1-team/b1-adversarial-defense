@@ -33,10 +33,12 @@ Document norm, epsilon, PGD step size, iterations, random start, restart count, 
 
 Also record model mode and evaluated sample count. Return at least this table, with correct/total counts for measured entries.
 
-| Model | Blue clean | FGSM | PGD |
-|---|---:|---:|---:|
-| Baseline | 82.36% | Pending | Pending |
-| PGD-AT | 73.65% | Pending | Pending |
+| Model | Blue clean | FGSM | I-FGSM / BIM | PGD |
+|---|---:|---:|---:|---:|
+| Baseline | 82.36% | Pending | 0.00% (0/10,000) | 0.00% (0/10,000) |
+| PGD-AT | 73.65% | Pending | 19.26% (1,926/10,000) | 19.31% (1,931/10,000) |
+
+I-FGSM/BIM (Red P2) results and settings: `results/red_p2_bim_results.md`. PGD (Red P3): `results/pgd_attack_results.json`.
 
 The assumed real attacker has black-box query access and may use public surrogate transfer. Internal gradient-based FGSM/PGD are white-box, untargeted evasion stress tests. Their results measure that evaluation setting and do not imply real-attacker access to model weights or Blue data.
 

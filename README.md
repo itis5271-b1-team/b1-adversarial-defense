@@ -83,12 +83,12 @@ The optimizer update uses `model.train()` and a single mean cross-entropy over t
 
 ## Preliminary Blue P2 results
 
-| Model | Training method | Blue clean accuracy | FGSM | PGD |
-|---|---|---:|---:|---:|
-| `baseline_public.pt` | Standard | 82.36% (8,236/10,000) | Pending | Pending |
-| `defended_pgd_at.pt` | PGD-AT | 73.65% (7,365/10,000) | Pending | Pending |
+| Model | Training method | Blue clean accuracy | FGSM | I-FGSM / BIM | PGD |
+|---|---|---:|---:|---:|---:|
+| `baseline_public.pt` | Standard | 82.36% (8,236/10,000) | Pending | 0.00% (0/10,000) | 0.00% (0/10,000) |
+| `defended_pgd_at.pt` | PGD-AT | 73.65% (7,365/10,000) | Pending | 19.26% (1,926/10,000) | 19.31% (1,931/10,000) |
 
-The clean accuracy tradeoff is **-8.71 percentage points**. Robustness improvement remains unestablished until Attack Testing reports adversarial results.
+The clean accuracy tradeoff is **-8.71 percentage points**. BIM and PGD are white-box L-infinity attacks with ε 8/255, α 2/255, and 20 steps. BIM starts at the clean image; PGD uses one random start. See [results/red_p2_bim_results.md](results/red_p2_bim_results.md) and [results/pgd_attack_results.json](results/pgd_attack_results.json). FGSM results are pending in this repository.
 
 This directly addresses the PR1 instructor feedback, “Check the accuracy difference between regular training and defense training,” supplied with the final audit request.
 
@@ -165,6 +165,8 @@ Run each trainer once in that directory and retain the existing root comparison 
 - `train_pgd_at.py` — Public PGD-AT and final Blue clean evaluation.
 - `smoke_pgd_at.py` — synthetic PGD/optimizer checks on CPU or GPU.
 - `evaluate_public.py` — evaluation-only Public clean accuracy for both frozen comparison models.
+- `evaluate_pgd_attack.py` — Red P3 white-box PGD evaluation on Blue.
+- `evaluate_bim_attack.py` — Red P2 white-box I-FGSM/BIM evaluation on Blue, cross-checked against ART.
 - `baseline.pt` — historical P1 checkpoint.
 - `baseline_public.pt` — final comparison baseline.
 - `defended_pgd_at.pt` — final current defense checkpoint.
