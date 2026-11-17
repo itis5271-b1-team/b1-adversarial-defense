@@ -35,19 +35,19 @@ Also record model mode and evaluated sample count. Return at least this table, w
 
 | Model | Blue clean | FGSM | I-FGSM / BIM | PGD |
 |---|---:|---:|---:|---:|
-| Baseline | 82.36% | Pending | 0.00% (0/10,000) | 0.00% (0/10,000) |
-| PGD-AT | 73.65% | Pending | 19.26% (1,926/10,000) | 19.31% (1,931/10,000) |
+| Baseline | 82.36% | 1.53% (153/10,000) | 0.00% (0/10,000) | 0.00% (0/10,000) |
+| PGD-AT | 73.65% | 26.10% (2,610/10,000) | 19.26% (1,926/10,000) | 19.32% (1,932/10,000) |
 
-I-FGSM/BIM (Red P2) results and settings: `results/red_p2_bim_results.md`. PGD (Red P3): `results/pgd_attack_results.json`.
+Blue results at ε 8/255 are recorded in [CPU FGSM](results/fgsm_blue.json), [I-FGSM/BIM](results/red_p2_bim_results.md), and [seed-0 PGD](results/pgd_blue_seed0.json).
 
 The assumed real attacker has black-box query access and may use public surrogate transfer. Internal gradient-based FGSM/PGD are white-box, untargeted evasion stress tests. Their results measure that evaluation setting and do not imply real-attacker access to model weights or Blue data.
 
-**Seven PGD steps are the defense TRAINING configuration. Evaluation settings are an Attack Testing decision.** Prior student-project settings of epsilon 8/255, alpha 2/255, and 20 PGD test iterations are reference values only. The team must explicitly select and report the final evaluation configuration.
+**Seven PGD steps are the defense TRAINING configuration. Evaluation settings are an Attack Testing decision.** The completed PGD evaluation used epsilon 8/255, alpha 2/255, 20 iterations, and one random start with seed 0.
 
 ## Pending deliverables
 
-FGSM and PGD evaluation implementations/results, the clean/FGSM/PGD comparison table, and interpretation for the report and presentation remain with Attack Testing. No robustness improvement claim is supported by the current clean results alone.
+FGSM, BIM, and PGD evaluations are complete. Report and presentation integration remain.
 
-The working overview assigns FGSM/I-FGSM to Nikhith Kesa and PGD to Hannah Wilson, with planned completion November 16. Confirm whether I-FGSM is separately required. PR1's JSMA example describes an attacker possibility rather than a committed Blue implementation.
+The working overview assigns FGSM/I-FGSM to Nikhith Kesa and PGD to Hannah Wilson, with planned completion November 16. Kartheek Reddy contributed the completed BIM evaluation. PR1's JSMA example describes an attacker possibility rather than a committed Blue implementation.
 
 Public clean training-set results are in `results/public_clean_results.json`. Additional Public attack metrics should carry that training-set label. Red-only evaluation belongs to the authorized Red/Attack stage. Shared hold-out identity/protocol require instructor clarification.
