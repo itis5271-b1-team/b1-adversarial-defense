@@ -1,0 +1,77 @@
+{
+  "attack": {
+    "name": "FGSM",
+    "norm": "L-infinity",
+    "epsilon_main": "8/255",
+    "epsilon_sweep": [
+      "2/255",
+      "4/255",
+      "8/255",
+      "16/255"
+    ],
+    "steps": 1,
+    "random_start": false,
+    "targeted": false,
+    "loss": "cross-entropy (sum)",
+    "mode": "white-box, eval mode, frozen weights",
+    "library": "plain PyTorch",
+    "pytorch": "2.15.0+cu132",
+    "device": "cuda"
+  },
+  "split": "red",
+  "total": 10000,
+  "models": {
+    "baseline": {
+      "checkpoint": "baseline_public.pt",
+      "sha256": "adcc5e545fa838ed35c911bbb1671dc577d3fbefbcc8c7741369896b0ebb545a",
+      "clean": {
+        "correct": 8137,
+        "accuracy": 0.8137
+      },
+      "fgsm_2": {
+        "correct": 2360,
+        "accuracy": 0.236
+      },
+      "fgsm_4": {
+        "correct": 1005,
+        "accuracy": 0.1005
+      },
+      "fgsm_8": {
+        "correct": 149,
+        "accuracy": 0.0149
+      },
+      "fgsm_16": {
+        "correct": 38,
+        "accuracy": 0.0038
+      }
+    },
+    "defended": {
+      "checkpoint": "defended_pgd_at.pt",
+      "sha256": "60e37798c3e3987df00753e3f2cbaf21fa0e250ef20957894a1eca7ec09ef3cf",
+      "clean": {
+        "correct": 7245,
+        "accuracy": 0.7245
+      },
+      "fgsm_2": {
+        "correct": 5906,
+        "accuracy": 0.5906
+      },
+      "fgsm_4": {
+        "correct": 4573,
+        "accuracy": 0.4573
+      },
+      "fgsm_8": {
+        "correct": 2520,
+        "accuracy": 0.252
+      },
+      "fgsm_16": {
+        "correct": 674,
+        "accuracy": 0.0674
+      }
+    }
+  },
+  "transfer_baseline_to_defended_fgsm_8": {
+    "correct": 6819,
+    "accuracy": 0.6819
+  }
+}
