@@ -1,0 +1,20 @@
+Device: cpu; torch 2.15.0+cpu
+Loading Blue split via art.utils.load_dataset('cifar10') ...
+Loaded 10000 Blue examples.
+
+=== baseline (baseline_public.pt) ===
+  Clean: 8236/10000 = 82.36% (recorded reference 8236)
+  BIM eps=8/255: 0/10000 = 0.00%  (max pert 0.031373, 402s)
+  ART cross-check (500 ex): ART 0 vs ours 0 correct; agreement 100.00%; max pixel diff 0.00e+00
+
+=== defended (defended_pgd_at.pt) ===
+  Clean: 7365/10000 = 73.65% (recorded reference 7365)
+  BIM eps=8/255: 1926/10000 = 19.26%  (max pert 0.031373, 401s)
+  ART cross-check (500 ex): ART 94 vs ours 94 correct; agreement 100.00%; max pixel diff 0.00e+00
+
+Results written to C:\Users\Karth\Desktop\5271 - STAI\PROJECT\b1-adversarial-defense\results\bim_attack_results.json
+
+=== Summary (Blue, 10,000 examples) ===
+Model                     Clean            BIM 8/255
+baseline    8236/10000 (82.36%)      0/10000 (0.00%)
+defended    7365/10000 (73.65%)  1926/10000 (19.26%)
