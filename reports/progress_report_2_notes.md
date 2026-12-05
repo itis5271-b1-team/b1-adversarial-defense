@@ -1,5 +1,7 @@
 # Progress Report 2 evidence notes
 
+> Historical notes prepared for Progress Report 2. Statuses below describe that stage of the project. See the [final comparison and remaining work](../README.md).
+
 Factual evidence sheet for team integration. Source artifacts are in `results/`.
 
 PR2 is methodology/implementation focused, worth 10 points, and due November 17, 2026 at 11:59 PM according to the supplied Canvas excerpts. The preserved working overview expands the outline. These notes are evidence for team integration, not a completed Canvas submission. See `blue_p2_final_compliance.md` and README's PR1 changes table.

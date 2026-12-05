@@ -45,6 +45,7 @@ def main():
         parser.error("CUDA is unavailable in this PyTorch environment")
 
     target_device = torch.device(args.device)
+    # reuse the public dataset in the same order for both checkpoints
     public = get_public_loader(args.data_dir).dataset
     assert len(public) == 30000
     loader = DataLoader(public, batch_size=500, shuffle=False)

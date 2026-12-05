@@ -23,6 +23,7 @@ class Block(nn.Module):
 class Net(nn.Module):
     def __init__(self):
         super().__init__()
+        # keep normalization stats with the model as it moves between devices
         self.register_buffer("mean", torch.tensor([0.4914, 0.4822, 0.4465]).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor([0.2471, 0.2435, 0.2616]).view(1, 3, 1, 1))
         self.features = nn.Sequential(Block(3,64), Block(64,128), Block(128,256), Block(256,512))

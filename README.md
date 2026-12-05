@@ -1,23 +1,17 @@
 # B1 Blue Team — CIFAR-10 Adversarial Example Defense
 
-ITIS 5271 Blue P2 implements PGD adversarial training for the existing baseline CNN. Both comparison models have completed training. Attack Testing and the final hold-out evaluation remain pending.
+ITIS 5271 Team B1 compares standard CNN training with PGD adversarial training on CIFAR-10. Both models have completed training, and FGSM, BIM and PGD have been evaluated on Blue. FGSM was also evaluated on Public and Red. The instructor-defined shared hold-out remains pending.
 
-## Changes against submitted Progress Report 1
+## Changes since Progress Report 1
 
-The actual submitted B1 PR1 and working class overview were inspected. Their filenames, SHA-256 identities, and source notes are recorded in [reports/sources](reports/sources); original PDFs remain local. The full [compliance matrix](reports/blue_p2_final_compliance.md) separates completed Blue work from Attack Testing and instructor-controlled items.
+| Area | PR1 or earlier work | Final experiment |
+|---|---|---|
+| Baseline training | PR1 planned Public training. The original run used Public and Blue, then evaluated on the standard test set. | The corrected baseline uses 30,000 Public images and evaluates once on Blue after saving. |
+| Defense training | PR1 proposed training across multiple epsilon values. | PGD-AT uses a fixed epsilon of 8/255 for all 30 epochs. The separate BIM evaluation sweeps epsilon. |
+| Blue split | PR1 described Blue as a private validation and evaluation split. | Blue is used after training and checkpoint selection. The instructor's shared hold-out remains separate and its identity is unconfirmed. |
+| Attack coverage | PR1 discussed black-box queries and surrogate transfer, with FGSM/I-FGSM, JSMA, and PGD as examples. | The team ran white-box FGSM, BIM, and PGD on Blue and a separate FGSM transfer test. |
 
-| Area | Submitted PR1 / earlier work | Actual final experiment | Report wording to update |
-|---|---|---|---|
-| Blue P1 training data | PR1 planned Public training. Original P1 instead used Public+Blue and evaluated the standard test set. | Corrected baseline uses Public 30k, then one Blue clean evaluation. | Describe the correction to align with PR1. Use baseline_public.pt for final comparisons. Retain baseline.pt only as historical P1 evidence. |
-| Blue P1 architecture | PR1 selected a CNN without specifying channel counts or optimizer settings. | The same existing four-block Net is used by both comparison models. | Add actual architecture/training settings as implementation details. Architecture was preserved across corrected baseline and defense. |
-| Blue P2 epsilon-spread | PR1 explicitly proposed “epsilon-spread training” across strengths. | The later approved/locked run used one budget, epsilon 8/255, for all 30 epochs. Epsilon-spread was not implemented. | State this intentional scope change. Fixed settings provide a simple, reproducible comparison. Remove claims that our run trained across epsilon values or prevented overfitting across strengths. |
-| Blue private data | PR1 described Blue as held-out data for validation and final defense evaluation. | Blue is evaluation-only after epoch 30 and saving. | Explain the narrower use. Blue did not choose hyperparameters, architecture, epochs, or checkpoints in the corrected workflow. |
-| Meaning of hold-out | PR1's “held-out” Blue wording describes a private defender split. | The course's shared final hold-out identity/protocol remains unresolved. The standard test batch is reserved. | Distinguish Blue private evaluation from the instructor's shared hold-out. Neither Blue nor test_batch is confirmed as that official hold-out. |
-| Attacker vs benchmark | PR1 assumes black-box queries and possible surrogate transfer. | Same threat model retained; planned internal FGSM/PGD use white-box gradients. | Explain the internal defensive stress test separately from real-attacker knowledge. |
-| Clean + adversarial defense | PR1 promised a mixture of clean and adversarial examples. | One mean CE over concatenated clean+PGD copies, equal weights, loader batch 128 and combined optimizer batch up to 256. | Mark this commitment fulfilled and document both batch sizes. |
-| Robustness goal / example attacks | PR1 sought resistance to multiple attacks and mentioned FGSM/I-FGSM, JSMA, and PGD surrogate attacks. | FGSM/PGD testing is pending. PR1 examples describe attacker possibilities. | Keep robustness claims pending. Attack Testing owns FGSM/PGD and should clarify whether I-FGSM is separate in the class plan. JSMA remains optional unless scope is expanded. |
-
-**Report action for the team** — update PR2/final-report narrative to match this table while preserving PR1 as submitted. The instructor's regular-vs-defense comparison is 82.36% vs 73.65% on Blue, a **-8.71 percentage-point** difference. Adversarial results remain pending.
+The [source notes](reports/sources/SOURCE_NOTES.md) record the original documents and the instructor's request to compare clean accuracy. The [November 8 compliance matrix](reports/blue_p2_final_compliance.md) captures the earlier Blue handoff.
 
 ## Data split
 
@@ -26,7 +20,7 @@ The source ordering matches ART's CIFAR-10 Python loader.
 | Split | ART indices | Python batch files | Corrected experiment usage |
 |---|---|---|---|
 | Public | `X[:30000]` | `data_batch_1`–`data_batch_3` | 30,000 training/development examples |
-| Red | `X[30000:40000]` | `data_batch_4` | Excluded from Blue training and evaluation |
+| Red | `X[30000:40000]` | `data_batch_4` | Excluded from training; FGSM evaluation only |
 | Blue | `X[40000:50000]` | `data_batch_5` | 10,000 defender-only evaluation examples after training |
 | Standard CIFAR-10 test | Separate test set | `test_batch` | Reserved pending instructor/final hold-out direction |
 
@@ -40,7 +34,7 @@ Under PR1's evasion assumptions, the attacker cannot directly modify model weigh
 
 ### White-box evaluation distinction
 
-The team's planned internal FGSM/PGD benchmarking uses model gradients as white-box stress tests of strong first-order robustness. This evaluation access is distinct from the real attacker's black-box query access. These are planned untargeted evasion tests. Their final configuration and results belong to Attack Testing. PGD stress tests provide empirical evidence rather than a certified worst-case guarantee. [Madry et al.](https://arxiv.org/abs/1706.06083)
+The team's internal FGSM/BIM/PGD benchmarking uses each model's own gradients for untargeted white-box evaluation. This access is distinct from the assumed attacker's black-box query access. A separate baseline-to-defense FGSM transfer test approximates one surrogate-transfer scenario. PGD stress tests provide empirical evidence rather than a certified worst-case guarantee. [Madry et al.](https://arxiv.org/abs/1706.06083)
 
 ## Model
 
@@ -79,18 +73,29 @@ The optimizer update uses `model.train()` and a single mean cross-entropy over t
 | PGD random start | N/A | Uniform within budget, followed by pixel clamp |
 | Checkpoint choice | Final epoch | Final epoch |
 
-**Seven PGD steps describe defense training.** Attack Testing chooses and documents the separate evaluation attack settings.
+**Seven PGD steps describe defense training.** Evaluation uses 20 steps for BIM and PGD, and one step for FGSM.
 
-## Preliminary Blue P2 results
+## Blue evaluation results (epsilon 8/255)
 
 | Model | Training method | Blue clean accuracy | FGSM | I-FGSM / BIM | PGD |
 |---|---|---:|---:|---:|---:|
-| `baseline_public.pt` | Standard | 82.36% (8,236/10,000) | Pending | 0.00% (0/10,000) | 0.00% (0/10,000) |
-| `defended_pgd_at.pt` | PGD-AT | 73.65% (7,365/10,000) | Pending | 19.26% (1,926/10,000) | 19.31% (1,931/10,000) |
+| `baseline_public.pt` | Standard | 82.36% (8,236/10,000) | 1.53% (153/10,000) | 0.00% (0/10,000) | 0.00% (0/10,000) |
+| `defended_pgd_at.pt` | PGD-AT | 73.65% (7,365/10,000) | 26.10% (2,610/10,000) | 19.26% (1,926/10,000) | 19.32% (1,932/10,000) |
 
-The clean accuracy tradeoff is **-8.71 percentage points**. BIM and PGD are white-box L-infinity attacks with ε 8/255, α 2/255, and 20 steps. BIM starts at the clean image; PGD uses one random start. See [results/red_p2_bim_results.md](results/red_p2_bim_results.md) and [results/pgd_attack_results.json](results/pgd_attack_results.json). FGSM results are pending in this repository.
+The defense costs **8.71 percentage points** of clean accuracy and improves accuracy under all three tested attacks. At ε = 8/255, BIM and PGD used 20 steps of size 2/255. BIM starts at the clean image, and PGD uses one random start. The table uses the [CPU FGSM run](results/fgsm_blue.json), the [main BIM run](results/bim_attack_results.json), and the [seed-0 PGD run](results/pgd_blue_seed0.json) from `report2` commit `7fbad2d`. The [original PGD run](results/pgd_attack_results.json) recorded 19.31% (1,931/10,000) on the defended model and did not record a seed. The [GPU FGSM run](results/fgsm_blue_gpu.json) is also retained as a separate run.
 
-This directly addresses the PR1 instructor feedback, “Check the accuracy difference between regular training and defense training,” supplied with the final audit request.
+In the [BIM sweep](results/bim_epsilon_sweep.json), defended accuracy was 59.15% at ε = 2/255, 43.79% at 4/255, 19.26% at 8/255 (main run), and 1.81% at 16/255. BIM and seed-0 PGD yielded 1,926 and 1,932 correct predictions at 8/255. Those totals measure aggregate accuracy. The comparison and the decrease in BIM accuracy at larger budgets provide preliminary evidence against obvious gradient masking.
+
+### FGSM across data splits (epsilon 8/255)
+
+| Split | Images | Baseline clean | PGD-AT clean | Baseline FGSM | PGD-AT FGSM |
+|---|---:|---:|---:|---:|---:|
+| [Public](results/fgsm_public.json) | 30,000 | 100.00% | 99.77% | 1.66% | 91.76% |
+| [Red](results/fgsm_red.json) | 10,000 | 81.37% | 72.45% | 1.49% | 25.20% |
+| [Blue](results/fgsm_blue.json) | 10,000 | 82.36% | 73.65% | 1.53% | 26.10% |
+| Shared hold-out | Pending | Pending | Pending | Pending | Pending |
+
+Public measures training-set performance. The defended model scored 91.76% on Public and 26.10% on Blue under direct white-box FGSM. This is a robust generalization gap measured at the final checkpoint. In the separate baseline-to-defense FGSM transfer test on Blue, the defended model retained 69.06% accuracy (6,906/10,000). That result describes the single transfer setting tested.
 
 | Frozen model | Public clean training-set performance | Unseen Blue clean performance |
 |---|---:|---:|
@@ -99,7 +104,7 @@ This directly addresses the PR1 instructor feedback, “Check the accuracy diffe
 
 The separate evaluation-only utility uses the same Public images in deterministic order for both frozen models, eval mode, and no gradients/optimizer. Results and checkpoint identities are in [public_clean_results.json](results/public_clean_results.json). Public accuracy is training-set performance and was excluded from selection/tuning.
 
-The baseline's final training CE of approximately 0.0002, perfect Public accuracy, and lower unseen Blue accuracy suggest a generalization gap/potential overfitting. PGD-AT also fits Public clean data strongly while sacrificing Blue clean accuracy. Whether that cost buys robustness remains an Attack Testing question.
+Both models have a clean generalization gap between Public and Blue. The baseline's final training CE was approximately 0.0002.
 
 Final PGD-AT epoch combined CE is `0.24668955`, clean CE is `0.03808266`, and adversarial CE is `0.45529644`. These are averages of batch means. Component metrics came from temporary reporting instrumentation on the existing combined forward. The exact wrapper, logs, and explanation are preserved in [the evidence record](results/blue_p2_results.md).
 
@@ -125,12 +130,11 @@ model.eval()
 
 ## Setup and commands
 
-Use a Python/PyTorch environment supported by your device. `requirements.txt` lists portable dependencies. ART provides the course's original indexing reference, while the corrected trainers read the selected official batches directly.
+Use a Python and PyTorch build compatible with your device. [requirements.txt](requirements.txt) lists the portable dependencies. The smoke script and direct-load scripts use PyTorch and NumPy. BIM also uses ART and its `packaging` dependency. The file is a dependency list rather than a version lock. The recorded versions are in [environment.txt](results/environment.txt) and the evaluation JSON files.
 
 ```bash
 python -m pip install -r requirements.txt
 python smoke_pgd_at.py --device cpu
-python smoke_pgd_at.py --device cuda
 ```
 
 For a new evaluation-only Public result file, run from the repository root. The utility preserves existing result files and checkpoints.
@@ -139,24 +143,40 @@ For a new evaluation-only Public result file, run from the repository root. The 
 python evaluate_public.py cifar-10-batches-py --output results/public_clean_repeat.json
 ~~~
 
-The CUDA command requires a compatible GPU PyTorch build, including supported ROCm builds. Actual completed-run versions are recorded in [environment.txt](results/environment.txt).
+For a compatible GPU build, use `python smoke_pgd_at.py --device cuda`. PyTorch exposes the documented ROCm device through the same `cuda` option.
 
-The [official CIFAR-10 Python archive](https://www.cs.toronto.edu/~kriz/cifar.html) has SHA-256 `6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce`. Extract only the selected files.
-
-```bash
-tar -xf cifar-10-python.tar.gz cifar-10-batches-py/data_batch_1 cifar-10-batches-py/data_batch_2 cifar-10-batches-py/data_batch_3 cifar-10-batches-py/data_batch_5
-```
-
-The trainers write fixed checkpoint names into the current working directory and will overwrite an existing file of that name. For an explicitly authorized future reproduction, use a new empty run directory and supply the data folder path.
+The [official CIFAR-10 Python archive](https://www.cs.toronto.edu/~kriz/cifar.html) has SHA-256 `6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce`. Extract batches 1–5 for the direct-load scripts. The standard test batch is outside the final comparison.
 
 ```bash
-mkdir -p runs/reproduction
-cd runs/reproduction
-python ../../trainbaseline.py ../../cifar-10-batches-py
-python ../../train_pgd_at.py ../../cifar-10-batches-py
+tar -xf cifar-10-python.tar.gz cifar-10-batches-py/data_batch_1 cifar-10-batches-py/data_batch_2 cifar-10-batches-py/data_batch_3 cifar-10-batches-py/data_batch_4 cifar-10-batches-py/data_batch_5
 ```
 
-Run each trainer once in that directory and retain the existing root comparison checkpoints for Attack Testing.
+The trainers write fixed checkpoint names into the current working directory. Run this from the repository root in Bash. It creates a new directory before starting either trainer, which protects the archived checkpoints from an overwrite.
+
+```bash
+mkdir -p runs && mkdir runs/reproduction && (
+  cd runs/reproduction &&
+  python ../../trainbaseline.py ../../cifar-10-batches-py &&
+  python ../../train_pgd_at.py ../../cifar-10-batches-py
+)
+```
+
+Choose a new directory name for each repeat. The evaluation commands below use the archived checkpoints at the repository root.
+
+### Repeat the attack evaluations
+
+Run from the repository root with new output filenames. The PGD evaluator can overwrite an existing output. BIM loads CIFAR-10 through ART and evaluates only Blue.
+
+```bash
+python evaluate_fgsm_attack.py cifar-10-batches-py --split blue --output results/fgsm_blue_repeat.json
+python evaluate_fgsm_attack.py cifar-10-batches-py --split red --output results/fgsm_red_repeat.json
+python evaluate_fgsm_attack.py cifar-10-batches-py --split public --output results/fgsm_public_repeat.json
+python evaluate_bim_attack.py --output results/bim_repeat.json
+python evaluate_bim_attack.py --epsilons 2 4 16 --art-check 0 --output results/bim_epsilon_sweep_repeat.json
+python -c "import runpy, torch; torch.manual_seed(0); runpy.run_path('evaluate_pgd_attack.py', run_name='__main__')" cifar-10-batches-py --output results/pgd_repeat.json
+```
+
+The command sets the evaluation seed to 0. The saved run used PyTorch `2.9.1+rocm7.2.1` on an AMD Radeon RX 7900 XTX. Counts can vary across environments. The evaluator writes its standard JSON, so record the seed, device, and checkpoint hashes separately for a new run.
 
 ## Files
 
@@ -165,23 +185,24 @@ Run each trainer once in that directory and retain the existing root comparison 
 - `train_pgd_at.py` — Public PGD-AT and final Blue clean evaluation.
 - `smoke_pgd_at.py` — synthetic PGD/optimizer checks on CPU or GPU.
 - `evaluate_public.py` — evaluation-only Public clean accuracy for both frozen comparison models.
+- `evaluate_fgsm_attack.py` — Red P1 FGSM, epsilon sweeps and baseline-to-defense transfer on Public, Red or Blue.
 - `evaluate_pgd_attack.py` — Red P3 white-box PGD evaluation on Blue.
 - `evaluate_bim_attack.py` — Red P2 white-box I-FGSM/BIM evaluation on Blue, cross-checked against ART.
 - `baseline.pt` — historical P1 checkpoint.
 - `baseline_public.pt` — final comparison baseline.
 - `defended_pgd_at.pt` — final current defense checkpoint.
 - `requirements.txt` — portable dependency list.
-- `ATTACK_HANDOFF.md` — model/input contract and pending evaluation responsibilities.
+- `ATTACK_HANDOFF.md` — model/input contract and completed evaluation summary.
 - `results/` — run logs, epoch CSV, provenance, checksums, environment, and audit outputs.
-- `reports/progress_report_2_notes.md` — factual report evidence sheet.
-- `reports/blue_p2_final_compliance.md` — grading, PR1, PR2, split-performance, and ownership crosswalk.
+- [Progress Report 2 notes](reports/progress_report_2_notes.md) and [Blue handoff matrix](reports/blue_p2_final_compliance.md) — historical snapshots written before attack evaluation was complete.
+- [Blue training evidence](results/blue_p2_results.md) and [original Red P2 notes](results/red_p2_bim_results.md) — archived run notes. Use the current figures and reproduction commands above.
 - `reports/sources/` — identities and notes for the actual B1 PR1 and working class overview, whose original PDFs remain local.
 
 ## Limitations and pending work
 
-- FGSM and PGD evaluation results and the final adversarial comparison are pending.
+- BIM and PGD have only been evaluated on Blue. Additional splits and stronger/multi-restart evaluation remain future work.
 - The corrected experiment used no Blue-based hyperparameter tuning.
-- Final hold-out evaluation remains pending and instructor-controlled. Red-only performance belongs to the Red/Attack team.
+- Final hold-out evaluation remains pending and instructor-controlled. Red FGSM results are recorded above; the shared hold-out is not confirmed.
 - Both comparison checkpoints use the final epoch rather than validation-based selection.
 - Single-seed results do not quantify run-to-run uncertainty. Exact numbers can vary with hardware and PyTorch versions.
 - Saved files contain state dicts without optimizer/RNG state or embedded training manifests. Provenance is established by the preserved code, logs, and hashes.

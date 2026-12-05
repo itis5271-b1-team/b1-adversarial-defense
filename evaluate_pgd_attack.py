@@ -1,4 +1,4 @@
-"""Red P2 PGD attack evaluation against baseline_public.pt and defended_pgd_at.pt.
+"""Red P3 PGD attack evaluation against baseline_public.pt and defended_pgd_at.pt.
 
 Runs white-box untargeted PGD (L-infinity) on the Blue split (data_batch_5)
 and writes results to results/pgd_attack_results.json.
@@ -49,6 +49,7 @@ def load_model(checkpoint: Path) -> torch.nn.Module:
         torch.load(checkpoint, map_location="cpu", weights_only=True),
         strict=True,
     )
+    # hold batchnorm stats fixed during evaluation
     model.to(device).eval()
     return model
 

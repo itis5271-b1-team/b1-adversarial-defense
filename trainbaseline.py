@@ -37,6 +37,7 @@ def load_batch(data_dir, batch_number):
 
 
 def get_public_loader(data_dir):
+    # only train on public data
     public = ConcatDataset([load_batch(data_dir, number) for number in (1, 2, 3)])
     return DataLoader(public, batch_size=batch_size, shuffle=True)
 
@@ -89,6 +90,7 @@ def main():
     checkpoint = Path("baseline_public.pt")
     torch.save(model.state_dict(), checkpoint)
     print(f"saved checkpoint: {checkpoint.resolve()}")
+    # open the blue split after saving the final checkpoint
     blue_loader = get_blue_loader(args.data_dir)
     print(f"final Blue clean accuracy: {accuracy(model, blue_loader, device):.4%}")
 

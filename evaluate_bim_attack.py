@@ -67,6 +67,7 @@ def load_blue():
     labels = torch.from_numpy(np.argmax(y_blue, axis=1)).long()
     assert images.shape == (10000, 3, 32, 32) and labels.shape == (10000,)
     assert images.min().item() >= 0 and images.max().item() <= 1
+    # recover the original byte values for the data hash
     pixels_uint8 = (images * 255).round().to(torch.uint8).numpy()
     identity = {
         "source": 'art.utils.load_dataset("cifar10"), X[40000:50000] (equals data_batch_5)',
