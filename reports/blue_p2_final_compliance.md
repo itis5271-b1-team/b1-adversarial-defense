@@ -1,5 +1,7 @@
 # Blue P2 final compliance and handoff
 
+> November 8 Blue handoff snapshot. Statuses below describe that stage of the project. See the [final comparison and remaining work](../README.md).
+
 Audit date 2026-11-08. **GO — ready for Attack Testing.** This certifies the approved fixed-budget Blue P2 deliverables, not completion of the full project.
 
 ## Sources and status scope

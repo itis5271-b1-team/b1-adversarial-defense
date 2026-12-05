@@ -18,16 +18,20 @@ PGD_STEPS = 7
 def pgd_batch(model, x_clean, labels):
     """Generate detached L-infinity adversarial inputs in raw pixel space."""
     clean = x_clean.detach()
+    # start with a random perturbation
     x_adv = (clean + torch.empty_like(clean).uniform_(-EPSILON, EPSILON)).clamp(0, 1)
     was_training = model.training
+    # keep batchnorm stats unchanged during pgd
     model.eval()
     try:
         for _ in range(PGD_STEPS):
             x_adv.requires_grad_(True)
             loss = F.cross_entropy(model(x_adv), labels)
+            # get gradients for the input only
             (gradient,) = torch.autograd.grad(loss, x_adv)
             with torch.no_grad():
                 delta = x_adv + PGD_STEP_SIZE * gradient.sign() - clean
+                # keep the perturbation within epsilon and clip pixels to [0, 1]
                 x_adv = (clean + delta.clamp(-EPSILON, EPSILON)).clamp(0, 1)
     finally:
         model.train(was_training)
@@ -36,7 +40,9 @@ def pgd_batch(model, x_clean, labels):
 
 def train_batch(model, optimizer, x_clean, labels):
     x_adv = pgd_batch(model, x_clean, labels)
+    # switch back to training mode for the optimizer step
     model.train()
+    # combine clean and adversarial images with the original labels
     combined_x = torch.cat([x_clean, x_adv], dim=0)
     combined_y = torch.cat([labels, labels], dim=0)
     optimizer.zero_grad()
@@ -65,6 +71,7 @@ def main():
     checkpoint = Path("defended_pgd_at.pt")
     torch.save(model.state_dict(), checkpoint)
     print(f"saved checkpoint: {checkpoint.resolve()}")
+    # open the blue split after saving the final checkpoint
     blue_loader = get_blue_loader(args.data_dir)
     print(f"final Blue clean accuracy: {accuracy(model, blue_loader, device):.4%}")
 

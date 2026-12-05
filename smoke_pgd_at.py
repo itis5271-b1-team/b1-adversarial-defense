@@ -21,6 +21,7 @@ def main():
     torch.manual_seed(seed)
     model = Net().to(test_device).train()
     x_clean = torch.rand(batch_size, 3, 32, 32, device=test_device)
+    # include images at both ends of the pixel range
     x_clean[0].zero_()
     x_clean[1].fill_(1)
     labels = torch.randint(10, (batch_size,), device=test_device)
@@ -46,6 +47,7 @@ def main():
     loss = train_batch(model, optimizer, x_clean, labels)
     assert math.isfinite(loss)
     assert not torch.equal(model.fc.weight, initial_weight)
+    # batchnorm should update once for the combined training batch
     assert all(bn.num_batches_tracked.item() == 1 for bn in batch_norms)
 
     device_name = torch.cuda.get_device_name() if test_device.type == "cuda" else "CPU"

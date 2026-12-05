@@ -46,6 +46,7 @@ def fgsm(model, x, y, eps):
 
 
 def accuracy(model, images, labels, device, eps=None, source=None):
+    # the transfer test generates examples with a separate source model
     if source is None:
         source = model
     correct = 0

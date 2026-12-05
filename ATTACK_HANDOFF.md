@@ -25,29 +25,29 @@ model.load_state_dict(
 model.eval()
 ```
 
-## Required comparison
+## Evaluation and results
 
-Record baseline clean, FGSM, and PGD accuracies and defended clean, FGSM, and PGD accuracies, each with correct/total counts. Existing clean references are 8,236/10,000 (82.36%) and 7,365/10,000 (73.65%).
+The main Blue comparison covers 10,000 images per model and setting. The clean references are 8,236/10,000 (82.36%) for the baseline and 7,365/10,000 (73.65%) for PGD-AT.
 
 Document norm, epsilon, PGD step size, iterations, random start, restart count, targeted/untargeted objective, attack library/version, and data identities. Apply the same configuration to both models, generating attacks against each model separately.
 
-Also record model mode and evaluated sample count. Return at least this table, with correct/total counts for measured entries.
+Record model mode and evaluated sample count for any additional run.
 
 | Model | Blue clean | FGSM | I-FGSM / BIM | PGD |
 |---|---:|---:|---:|---:|
-| Baseline | 82.36% | Pending | 0.00% (0/10,000) | 0.00% (0/10,000) |
-| PGD-AT | 73.65% | Pending | 19.26% (1,926/10,000) | 19.31% (1,931/10,000) |
+| Baseline | 82.36% | 1.53% (153/10,000) | 0.00% (0/10,000) | 0.00% (0/10,000) |
+| PGD-AT | 73.65% | 26.10% (2,610/10,000) | 19.26% (1,926/10,000) | 19.32% (1,932/10,000) |
 
-I-FGSM/BIM (Red P2) results and settings: `results/red_p2_bim_results.md`. PGD (Red P3): `results/pgd_attack_results.json`.
+FGSM (Red P1) results are in `results/fgsm_blue.json`, `results/fgsm_red.json`, and `results/fgsm_public.json`. I-FGSM/BIM (Red P2) results and settings are in `results/red_p2_bim_results.md`. The PGD (Red P3) column uses `results/pgd_blue_seed0.json`. The earlier run in `results/pgd_attack_results.json` recorded 19.31% for PGD-AT.
 
-The assumed real attacker has black-box query access and may use public surrogate transfer. Internal gradient-based FGSM/PGD are white-box, untargeted evasion stress tests. Their results measure that evaluation setting and do not imply real-attacker access to model weights or Blue data.
+The assumed attacker has black-box query access and may use public surrogate transfer. Internal FGSM, BIM, and PGD are untargeted white-box stress tests. The separate FGSM transfer result covers one baseline-to-defense setting.
 
-**Seven PGD steps are the defense TRAINING configuration. Evaluation settings are an Attack Testing decision.** Prior student-project settings of epsilon 8/255, alpha 2/255, and 20 PGD test iterations are reference values only. The team must explicitly select and report the final evaluation configuration.
+**Seven PGD steps are the defense TRAINING configuration.** The recorded evaluation used FGSM at epsilon 8/255 and BIM/PGD at epsilon 8/255, alpha 2/255, and 20 steps. BIM starts clean; PGD uses one random start.
 
-## Pending deliverables
+## Remaining evaluation
 
-FGSM and PGD evaluation implementations/results, the clean/FGSM/PGD comparison table, and interpretation for the report and presentation remain with Attack Testing. No robustness improvement claim is supported by the current clean results alone.
+The instructor's shared hold-out needs an identified dataset and access protocol. BIM and PGD on additional splits are future work. The [README](README.md) lists the completed evaluations and their limitations.
 
-The working overview assigns FGSM/I-FGSM to Nikhith Kesa and PGD to Hannah Wilson, with planned completion November 16. Confirm whether I-FGSM is separately required. PR1's JSMA example describes an attacker possibility rather than a committed Blue implementation.
+Red P1 FGSM: Nikhith Kesa; Red P2 BIM: Kartheek Jonnalagadda; Red P3 PGD: Hannah Wilson. PR1's JSMA example describes an attacker possibility rather than a committed Blue implementation.
 
-Public clean training-set results are in `results/public_clean_results.json`. Additional Public attack metrics should carry that training-set label. Red-only evaluation belongs to the authorized Red/Attack stage. Shared hold-out identity/protocol require instructor clarification.
+Public clean and FGSM results measure training-set performance. Red FGSM uses the separate Red split.
